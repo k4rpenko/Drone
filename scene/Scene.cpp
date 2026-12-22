@@ -3,6 +3,10 @@
 #include <iostream>
 #include <GLFW/glfw3.h>
 
+#include <imgui.h>
+#include <imgui_impl_glfw.h>
+#include <imgui_impl_opengl3.h>
+
 Scene::Scene(const std::string& modelPath, const std::string& title, int width, int height) {
     char error[1000] = "";
     model_ = mj_loadXML(modelPath.c_str(), nullptr, error, sizeof(error));
@@ -24,6 +28,7 @@ Scene::Scene(const std::string& modelPath, const std::string& title, int width, 
         return;
     }
 
+
     glfwMakeContextCurrent(window_);
     glfwSwapInterval(1);
     glfwSetWindowUserPointer(window_, this);
@@ -32,6 +37,7 @@ Scene::Scene(const std::string& modelPath, const std::string& title, int width, 
     mjv_defaultOption(&opt_);
     mjv_defaultScene(&scn_);
     mjr_defaultContext(&con_);
+
 
     mjv_makeScene(model_, &scn_, 2000);
     mjr_makeContext(model_, &con_, mjFONTSCALE_150);
@@ -47,10 +53,19 @@ Scene::Scene(const std::string& modelPath, const std::string& title, int width, 
     glfwSetCursorPosCallback(window_, mouseMoveCallback);
     glfwSetMouseButtonCallback(window_, mouseButtonCallback);
     glfwSetScrollCallback(window_, scrollCallback);
+
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGui::StyleColorsDark();
+    ImGui_ImplGlfw_InitForOpenGL(window_, true);
+    ImGui_ImplOpenGL3_Init("#version 130");
 }
 
 Scene::~Scene() {
     if (window_) {
+        ImGui_ImplOpenGL3_Shutdown();
+        ImGui_ImplGlfw_Shutdown();
+        ImGui::DestroyContext();
         mjv_freeScene(&scn_);
         mjr_freeContext(&con_);
         glfwDestroyWindow(window_);
@@ -64,13 +79,13 @@ bool Scene::isValid() const {
     return model_ != nullptr && data_ != nullptr && window_ != nullptr;
 }
 
-void Scene::run(const StepCallback& onStep) {
+void Scene::run(const StepCallback& onStep, const UiCallback& onUi) {
     if (!isValid()) return;
 
     while (!glfwWindowShouldClose(window_)) {
         if (!paused_) {
             mjtNum simStart = data_->time;
-            while (data_->time - simStart < 1.0 / 60.0) {
+            while (data_->time - simStart < 1.0 / 60.0 * speed_) {
                 if (onStep) {
                     onStep(model_, data_);
                 }
@@ -83,6 +98,29 @@ void Scene::run(const StepCallback& onStep) {
 
         mjv_updateScene(model_, data_, &opt_, nullptr, &cam_, mjCAT_ALL, &scn_);
         mjr_render(viewport, &scn_, &con_);
+
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
+
+        ImGui::Begin("Simulation");
+        if (ImGui::Button(paused_ ? "Run" : "Pause")) paused_ = !paused_;
+        ImGui::SameLine();
+        if (ImGui::Button("Reset")) {
+            mj_resetData(model_, data_);
+            mj_forward(model_, data_);
+        }
+        ImGui::SliderFloat("Speed", &speed_, 0.1f, 2.0f);
+        ImGui::Text("Time: %.2f s", data_->time);
+
+        if (onUi) {
+            ImGui::Separator();
+            onUi(model_, data_);
+        }
+        ImGui::End();
+
+        ImGui::Render();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
         glfwSwapBuffers(window_);
         glfwPollEvents();
@@ -105,6 +143,7 @@ void Scene::keyboardCallback(GLFWwindow* window, int key, int /*scancode*/, int 
 }
 
 void Scene::mouseButtonCallback(GLFWwindow* window, int /*button*/, int /*act*/, int /*mods*/) {
+    if (ImGui::GetIO().WantCaptureMouse) return;
     auto* self = static_cast<Scene*>(glfwGetWindowUserPointer(window));
     if (!self) return;
 
@@ -115,6 +154,7 @@ void Scene::mouseButtonCallback(GLFWwindow* window, int /*button*/, int /*act*/,
 }
 
 void Scene::mouseMoveCallback(GLFWwindow* window, double xpos, double ypos) {
+    if (ImGui::GetIO().WantCaptureMouse) return;
     auto* self = static_cast<Scene*>(glfwGetWindowUserPointer(window));
     if (!self || (!self->buttonLeft_ && !self->buttonMiddle_ && !self->buttonRight_)) return;
 
@@ -143,6 +183,7 @@ void Scene::mouseMoveCallback(GLFWwindow* window, double xpos, double ypos) {
 }
 
 void Scene::scrollCallback(GLFWwindow* window, double /*xoffset*/, double yoffset) {
+    if (ImGui::GetIO().WantCaptureMouse) return;
     auto* self = static_cast<Scene*>(glfwGetWindowUserPointer(window));
     if (!self) return;
 

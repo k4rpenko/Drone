@@ -10,6 +10,9 @@ struct GLFWwindow;
 class Scene {
 public:
     using StepCallback = std::function<void(mjModel*, mjData*)>;
+    using UiCallback = std::function<void(mjModel*, mjData*)>;
+
+    void run(const StepCallback& onStep = nullptr, const UiCallback& onUi = nullptr);
 
     explicit Scene(const std::string& modelPath,
                    const std::string& title = "FirstRobots - MuJoCo C++",
@@ -23,8 +26,6 @@ public:
     bool isValid() const;
     mjModel* model() const { return model_; }
     mjData* data() const { return data_; }
-
-    void run(const StepCallback& onStep = nullptr);
 
 private:
     static void keyboardCallback(GLFWwindow* window, int key, int scancode, int act, int mods);
@@ -47,4 +48,6 @@ private:
     double lastX_ = 0.0;
     double lastY_ = 0.0;
     bool paused_ = false;
+
+    float speed_ = 1.0f;
 };
