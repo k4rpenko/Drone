@@ -27,6 +27,8 @@ public:
     mjModel* model() const { return model_; }
     mjData* data() const { return data_; }
 
+    mjvCamera& camera() { return cam_; }
+
 private:
     static void keyboardCallback(GLFWwindow* window, int key, int scancode, int act, int mods);
     static void mouseButtonCallback(GLFWwindow* window, int button, int act, int mods);

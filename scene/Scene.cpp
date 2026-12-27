@@ -93,11 +93,47 @@ void Scene::run(const StepCallback& onStep, const UiCallback& onUi) {
             }
         }
 
-        mjrRect viewport = {0, 0, 0, 0};
+        mjrRect viewport = { 0, 0, 0, 0 };
         glfwGetFramebufferSize(window_, &viewport.width, &viewport.height);
 
+        //line drone
         mjv_updateScene(model_, data_, &opt_, nullptr, &cam_, mjCAT_ALL, &scn_);
+        // ... твій код бірюзової лінії ...
         mjr_render(viewport, &scn_, &con_);
+
+        ImGui_ImplOpenGL3_NewFrame();
+
+        //line drone
+        mjv_updateScene(model_, data_, &opt_, nullptr, &cam_, mjCAT_ALL, &scn_);
+
+        // Отримання позиції та орієнтації дрона
+        mjtNum* pos = data_->qpos;
+        mjtNum* quat = data_->qpos + 3;
+
+        // Розрахунок вектора напрямку вперед (осі X дрона)
+        mjtNum forward[3] = {
+            1 - 2 * quat[2] * quat[2] - 2 * quat[3] * quat[3],
+            2 * quat[1] * quat[2] + 2 * quat[0] * quat[3],
+            2 * quat[1] * quat[3] - 2 * quat[0] * quat[2]
+        };
+
+        // Кінцева точка лінії на відстані 1 метр
+        mjtNum to[3];
+        for (int i = 0; i < 3; ++i) {
+            to[i] = pos[i] + forward[i] * 1.0;
+        }
+
+        // Малювання лінії напрямку
+        if (scn_.ngeom < scn_.maxgeom) {
+            mjvGeom* g = scn_.geoms + scn_.ngeom;
+            float rgba[4] = { 0.0f, 1.0f, 0.5f, 1.0f };
+            mjv_initGeom(g, mjGEOM_LINE, nullptr, nullptr, nullptr, rgba);
+            mjv_connector(g, mjGEOM_LINE, 5.0, pos, to);
+            scn_.ngeom++;
+        }
+
+        mjr_render(viewport, &scn_, &con_);
+
 
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();

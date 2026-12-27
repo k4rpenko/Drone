@@ -53,3 +53,16 @@ void Drone::hoverAt(double targetZ, mjData* d) {
 
     applyControls(d);
 }
+
+void Drone::hoverTo(double targetZ, mjData* d, double distance) {
+    double z = d->qpos[2];
+    double vz = d->qvel[2];
+    double error = targetZ - z;
+
+    fast = static_cast<float>(0.26487 + 0.4 * error - 0.2 * vz);
+    Roll = 0.0f;
+    Pitch = 0.0f;
+    Yaw = 0.0f;
+
+    applyControls(d);
+}

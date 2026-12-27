@@ -31,7 +31,9 @@ set(MUJOCO_DLL "${MUJOCO_PY_DIR}/mujoco.dll")
 set(MUJOCO_DEF "${CMAKE_CURRENT_BINARY_DIR}/mujoco.def")
 set(MUJOCO_LIB "${CMAKE_CURRENT_BINARY_DIR}/mujoco.lib")
 
-if (MSVC AND NOT EXISTS "${MUJOCO_LIB}")
+if (MINGW)
+  set(MUJOCO_LIB "${MUJOCO_DLL}")
+elseif (MSVC AND NOT EXISTS "${MUJOCO_LIB}")
   execute_process(
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/generate_mujoco_def.py" "${MUJOCO_DLL}" "${MUJOCO_DEF}"
     RESULT_VARIABLE DEF_RES
@@ -79,8 +81,7 @@ add_library(imgui STATIC
   ${imgui_SOURCE_DIR}/imgui_tables.cpp
   ${imgui_SOURCE_DIR}/imgui_widgets.cpp
   ${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp
-  ${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp
-)
+  ${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp)
 target_include_directories(imgui PUBLIC
   ${imgui_SOURCE_DIR}
   ${imgui_SOURCE_DIR}/backends
@@ -96,8 +97,9 @@ add_executable(FirstRobots
   "controlle/Drone.cpp"
   "controlle/DroneActions.cpp"
   "include/drone/Drone.h"
-  "include/drone/ActionsDrone.h"
-)
+  "include/drone/DroneActions.h"
+  "include/scene/Camera.h" 
+  "controlle/scene/Camera.cpp")
 set_property(TARGET FirstRobots PROPERTY CXX_STANDARD 20)
 set_property(TARGET FirstRobots PROPERTY CXX_STANDARD_REQUIRED ON)
 
