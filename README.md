@@ -12,34 +12,24 @@
 ![Dear ImGui](https://img.shields.io/badge/Dear%20ImGui-1.91.8-3B82F6)
 ![Python](https://img.shields.io/badge/Python-3%20%28mujoco%29-3776AB?logo=python&logoColor=white)
 
-Real-time **C++20** quadcopter physics simulation and flight controller built on **MuJoCo**, **GLFW**, **OpenGL**, and **Dear ImGui**. Simulates a **Bitcraze Crazyflie 2** with PD altitude stabilization, quaternion-based target yaw tracking, live telemetry controls, and a 3D heading ray overlay.
+Real-time **C++20** quadcopter physics simulation and flight controller built on **MuJoCo**, **GLFW**, **OpenGL**, and **Dear ImGui**
+
+Simulates a **Bitcraze Crazyflie 2** with PD altitude stabilization, quaternion-based target yaw tracking, live telemetry controls, and a 3D heading ray overlay
 
 <p align="center">
   <img src="./Знімок%20екрана%202026-12-28%20002337.png" alt="Bitcraze Crazyflie 2 hovering in MuJoCo C++ with Dear ImGui telemetry panel and heading ray" width="100%" />
   <br />
-  <sub>Live simulation: Bitcraze Crazyflie 2 stabilizing height, aligning its forward heading ray toward the red target obstacle, and reporting telemetry in the Dear ImGui panel.</sub>
+  <sub>Live simulation: Bitcraze Crazyflie 2 stabilizing height, aligning its forward heading ray toward the red target obstacle, and reporting telemetry in the Dear ImGui panel</sub>
 </p>
 
 ## Features
 
-- **MuJoCo 60 Hz Physics Loop** — runs the `bitcraze_crazyflie_2` MJCF model with adjustable simulation speed (`0.1×`–`2.0×`), pause/resume, and instant state reset.
-- **PD Altitude Hover Controller** — stabilizes vertical height (`Drone::hoverAt`) around hover thrust (`0.26487`) using proportional position error and vertical velocity damping.
-- **Quaternion Target Yaw Tracking** — computes the yaw error from the drone's quaternion toward the `obstacle` body (`DroneAction::ChangeDiraction`) with smooth angular-rate ramping and velocity feedback.
-- **Live Dear ImGui HUD** — displays simulation time, height (`z`), vertical speed, yaw angular velocity, speed slider, and `Target Z` slider.
-- **3D Heading Ray & Follow Camera** — renders the drone's forward X-axis vector directly into `mjvScene` and locks the orbital camera onto the quadcopter (`Camera::FocusCamera`).
-- **Zero-Manual-SDK CMake Linking** — locates `mujoco.dll` and headers from the installed Python `mujoco` package, auto-generates `mujoco.def` via [`generate_mujoco_def.py`](generate_mujoco_def.py) and `mujoco.lib` for MSVC, and fetches GLFW `3.4` + Dear ImGui `v1.91.8` automatically via `FetchContent`.
-
-## Architecture
-
-```mermaid
-flowchart LR
-    Main["FirstRobots.cpp"] --> Scene["Scene<br/>GLFW · OpenGL · ImGui"]
-    Scene -->|60 Hz step callback| Actions["DroneAction<br/>missionGoToBox · ChangeDiraction"]
-    Actions --> Drone["Drone<br/>hoverAt · ctrl 0..3"]
-    Scene -->|camera update| Cam["Camera<br/>FocusCamera"]
-    Drone --> MJ[("MuJoCo Engine<br/>cf2.xml + scene.xml")]
-    Scene -->|heading ray + HUD| Render["mjvScene + Dear ImGui"]
-```
+- **MuJoCo 60 Hz Physics Loop** — runs the `bitcraze_crazyflie_2` MJCF model with adjustable simulation speed (`0.1×`–`2.0×`), pause/resume, and instant state reset
+- **PD Altitude Hover Controller** — stabilizes vertical height (`Drone::hoverAt`) around hover thrust (`0.26487`) using proportional position error and vertical velocity damping
+- **Quaternion Target Yaw Tracking** — computes the yaw error from the drone's quaternion toward the `obstacle` body (`DroneAction::ChangeDiraction`) with smooth angular-rate ramping and velocity feedback
+- **Live Dear ImGui HUD** — displays simulation time, height (`z`), vertical speed, yaw angular velocity, speed slider, and `Target Z` slider
+- **3D Heading Ray & Follow Camera** — renders the drone's forward X-axis vector directly into `mjvScene` and locks the orbital camera onto the quadcopter (`Camera::FocusCamera`)
+- **Zero-Manual-SDK CMake Linking** — locates `mujoco.dll` and headers from the installed Python `mujoco` package, auto-generates `mujoco.def` via [`generate_mujoco_def.py`](generate_mujoco_def.py) and `mujoco.lib` for MSVC, and fetches GLFW `3.4` + Dear ImGui `v1.91.8` automatically via `FetchContent`
 
 ## Project Structure
 
@@ -110,7 +100,7 @@ cmake --build build --config Release
 ```
 
 > [!NOTE]
-> Post-build steps automatically copy `mujoco.dll` and the `models/` directory next to `FirstRobots.exe`.
+> Post-build steps automatically copy `mujoco.dll` and the `models/` directory next to `FirstRobots.exe`
 
 ## Flight Control Mapping
 
