@@ -15,6 +15,7 @@ Scene::Scene(const std::string& modelPath, const std::string& title, int width, 
         return;
     }
     data_ = mj_makeData(model_);
+    mj_forward(model_, data_);
 
     if (!glfwInit()) {
         std::cerr << "Failed to initialize GLFW\n";

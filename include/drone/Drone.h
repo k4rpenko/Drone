@@ -24,5 +24,4 @@ public:
     void applyControls(mjData* d) const;
 
     void hoverAt(double targetZ, mjData* d);
-    void hoverTo(double targetZ, mjData* d, double distance);
 };
